@@ -13,7 +13,9 @@ required_libraries = {
     "streamlit": "streamlit",
     "psutil": "psutil",
     "google-generativeai": "google.generativeai",
-    "pywebview": "webview"
+    "pywebview": "webview",
+    "pymongo": "pymongo",
+    "certifi": "certifi"
 }
 
 if platform.system() == "Windows":

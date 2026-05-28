@@ -6,6 +6,7 @@ import os
 import hardwareInfo
 import hardwareMonitoring
 import aiAnalysis
+import database
 
 # --- CONFIGURAÇÃO DE PERSISTÊNCIA LOCAL ---
 CONFIG_FILE = "config.json"
@@ -72,6 +73,9 @@ tab1, tab2, tab3 = st.tabs(["⚙️ Peças", "📈 Monitoramento", "🧠 Consult
 # ABA 1: PEÇAS
 # ==========================================
 with tab1:
+    # Coleta a identidade da máquina (UUID único da placa-mãe e hostname)
+    uuid_pc, hostname_pc = hardwareInfo.get_machine_identity()
+
     col_a, col_b = st.columns(2)
     with col_a:
         st.caption("Processador")
@@ -92,6 +96,29 @@ with tab1:
         for disk in diskInfoList:
             st.code(disk, language=None)
 
+    # --- BOTÃO PARA O MONGODB ---
+    st.divider()
+    col_btn_1, col_btn_2 = st.columns([1, 2])
+    
+    with col_btn_1:
+        if st.button("☁️ Enviar Dataset (MongoDB)", type="primary", use_container_width=True):
+            with st.spinner("Enviando dados para a nuvem..."):
+                sucesso, mensagem = database.salvar_no_mongodb(
+                    uuid_pc, 
+                    hostname_pc, 
+                    processorName, 
+                    gpuName, 
+                    ramAmount, 
+                    motherboardName, 
+                    diskInfoList
+                )
+                
+                if sucesso:
+                    st.success(mensagem)
+                    st.balloons() # Efeito visual do Streamlit para indicar sucesso
+                else:
+                    st.error(mensagem)
+                    
 # ==========================================
 # ABA 3: IA INTERATIVA
 # ==========================================
